@@ -1,4 +1,4 @@
-import type Redis from 'ioredis';
+import type { RedisClient } from '../redis-connection';
 import { durableAdmissionFence, durableQueuedClaimFence } from './admission';
 import type { DurableWorkspaceGuard } from './admission';
 
@@ -20,7 +20,7 @@ export const MAX_WORKSPACE_LEASE_SLOTS = 8;
  * at most `capacity - 1` slots, so one slot always remains for other work.
  */
 export class BridgeWorkspaceSlots {
-  constructor(private readonly redis: Redis) {}
+  constructor(private readonly redis: RedisClient) {}
 
   private keys(workerId: string): string[] {
     const prefix = `codeapi:bridge:v1:worker:${encodeURIComponent(workerId)}`;
