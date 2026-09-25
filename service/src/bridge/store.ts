@@ -17,15 +17,15 @@ import {
   BRIDGE_WORKSPACE_COMMAND_SETTLEMENT_RESERVE_MS,
   isValidBridgeWorkerCapabilities,
   isValidBridgeWorkerId,
-    isWorkspaceDetachedCommandKey,
-    isWorkspaceMutationOperation,
-    isWorkspaceLifecycleOperation,
-    isWorkspaceToolRequest,
-    isWorkspaceToolResult,
-    readBridgeCommandFailure,
-    workspaceDetachedCommandKey,
-    workspaceIsolationKey,
-    workspaceIsolationParent,
+  isWorkspaceDetachedCommandKey,
+  isWorkspaceMutationOperation,
+  isWorkspaceLifecycleOperation,
+  isWorkspaceToolRequest,
+  isWorkspaceToolResult,
+  readBridgeCommandFailure,
+  workspaceDetachedCommandKey,
+  workspaceIsolationKey,
+  workspaceIsolationParent,
 } from '../../../packages/code/src/protocol';
 import type { BridgeWorkerBinding, RedisBridgePairingStore } from './pairing';
 import { credentialDigestKey, workerIdentityKey } from './pairing';
@@ -706,13 +706,13 @@ export class RedisBridgeStore {
     const snapshot = (await boundedCommand(
       this.redis.eval(
         [
-          "local registration = redis.call('GET', KEYS[1])",
-          "if not registration then return { false, false, false, -2 } end",
+          'local registration = redis.call(\'GET\', KEYS[1])',
+          'if not registration then return { false, false, false, -2 } end',
           'return {',
           '  registration,',
-          "  redis.call('GET', KEYS[2]) or false,",
-          "  redis.call('GET', KEYS[3]) or false,",
-          "  redis.call('PTTL', KEYS[1])",
+          '  redis.call(\'GET\', KEYS[2]) or false,',
+          '  redis.call(\'GET\', KEYS[3]) or false,',
+          '  redis.call(\'PTTL\', KEYS[1])',
           '}',
         ].join('\n'),
         3,
@@ -881,12 +881,12 @@ export class RedisBridgeStore {
       '  local pairingGeneration = redis.call(\'GET\', KEYS[7]) or "0"',
       '  if pairingGeneration ~= ARGV[5] then return -5 end',
       '  if ARGV[6] ~= "" then',
-      "    if redis.call('GET', KEYS[8]) ~= ARGV[6] then return -5 end",
+      '    if redis.call(\'GET\', KEYS[8]) ~= ARGV[6] then return -5 end',
       '  elseif ARGV[7] ~= "" and redis.call(\'GET\', KEYS[9]) ~= ARGV[7] then return -5',
       '  end',
       'end',
       'if ARGV[8] ~= "" then',
-      "  local stableIdentity = redis.call('GET', KEYS[8])",
+      '  local stableIdentity = redis.call(\'GET\', KEYS[8])',
       '  if stableIdentity and stableIdentity ~= ARGV[8] then return -4 end',
       '  if not stableIdentity then',
       '    if ARGV[7] ~= "" and redis.call(\'GET\', KEYS[9]) ~= ARGV[7] then return -4 end',
@@ -894,26 +894,26 @@ export class RedisBridgeStore {
       '  end',
       'elseif ARGV[7] ~= "" and redis.call(\'GET\', KEYS[9]) ~= ARGV[7] then return -4',
       'end',
-      "if redis.call('EXISTS', KEYS[3]) == 1 then return -2 end",
-      "if redis.call('EXISTS', KEYS[2]) == 1 then return -1 end",
-      "local current = redis.call('GET', KEYS[4])",
-      "if current == ARGV[1] and redis.call('EXISTS', KEYS[5]) == 1 and (redis.call('GET', KEYS[13]) or \"1\") ~= ARGV[10] then return -3 end",
-      "if not current and redis.call('EXISTS', KEYS[5]) == 1 then",
-      "  local owner = redis.call('GET', KEYS[6])",
+      'if redis.call(\'EXISTS\', KEYS[3]) == 1 then return -2 end',
+      'if redis.call(\'EXISTS\', KEYS[2]) == 1 then return -1 end',
+      'local current = redis.call(\'GET\', KEYS[4])',
+      'if current == ARGV[1] and redis.call(\'EXISTS\', KEYS[5]) == 1 and (redis.call(\'GET\', KEYS[13]) or "1") ~= ARGV[10] then return -3 end',
+      'if not current and redis.call(\'EXISTS\', KEYS[5]) == 1 then',
+      '  local owner = redis.call(\'GET\', KEYS[6])',
       '  if owner ~= ARGV[1] then return -3 end',
       'end',
       'if current then',
       '  if current ~= ARGV[1] then',
-      "    if redis.call('EXISTS', KEYS[5]) == 1 then return -3 end",
-      "    redis.call('SET', ARGV[4] .. current .. ':fenced', \"1\")",
+      '    if redis.call(\'EXISTS\', KEYS[5]) == 1 then return -3 end',
+      '    redis.call(\'SET\', ARGV[4] .. current .. \':fenced\', "1")',
       '  end',
       'end',
       'local registrationGeneration = tonumber(redis.call(\'GET\', KEYS[10]) or \"0\")',
-      "local registrationGenerationIncarnation = redis.call('GET', KEYS[11])",
+      'local registrationGenerationIncarnation = redis.call(\'GET\', KEYS[11])',
       'local registrationGenerationChanged = false',
       'if registrationGeneration < 1 or registrationGenerationIncarnation ~= ARGV[1] then',
-      "  registrationGeneration = redis.call('INCR', KEYS[10])",
-      "  redis.call('SET', KEYS[11], ARGV[1])",
+      '  registrationGeneration = redis.call(\'INCR\', KEYS[10])',
+      '  redis.call(\'SET\', KEYS[11], ARGV[1])',
       '  registrationGenerationChanged = true',
       'end',
       'redis.call(\'SET\', KEYS[1], ARGV[2], \"EX\", ARGV[3])',
@@ -1568,9 +1568,9 @@ export class RedisBridgeStore {
         ...(workspaceLeaseSlot === undefined
           ? {}
           : {
-              workspaceLeaseSlot,
-              workspaceFence: `${NATIVE_WORKSPACE_FENCE_PREFIX}${selectedWorkspaceAdmissionId!}`,
-            }),
+            workspaceLeaseSlot,
+            workspaceFence: `${NATIVE_WORKSPACE_FENCE_PREFIX}${selectedWorkspaceAdmissionId!}`,
+          }),
         ...(registration.identityId != null
           ? { workerIdentityId: registration.identityId }
           : {}),
@@ -1578,24 +1578,24 @@ export class RedisBridgeStore {
         runtimeSessionId: args.runtimeSessionId,
         ...(args.workspaceRequest != null
           ? {
-              executionKind: 'workspace_tool' as const,
-              ...(workspaceValidationOnly ? { workspaceValidationOnly: true as const } : {}),
-              request: args.workspaceRequest,
-              ...(args.workspaceRequest.operation === 'execute_command' && args.executionTimeoutMs ===
-                (args.workspaceRequest.timeoutMs ?? 0) + BRIDGE_WORKSPACE_COMMAND_SETTLEMENT_RESERVE_MS
-                ? { commandSettlementReserveMs: BRIDGE_WORKSPACE_COMMAND_SETTLEMENT_RESERVE_MS }
-                : {}),
-            }
+            executionKind: 'workspace_tool' as const,
+            ...(workspaceValidationOnly ? { workspaceValidationOnly: true as const } : {}),
+            request: args.workspaceRequest,
+            ...(args.workspaceRequest.operation === 'execute_command' && args.executionTimeoutMs ===
+              (args.workspaceRequest.timeoutMs ?? 0) + BRIDGE_WORKSPACE_COMMAND_SETTLEMENT_RESERVE_MS
+              ? { commandSettlementReserveMs: BRIDGE_WORKSPACE_COMMAND_SETTLEMENT_RESERVE_MS }
+              : {}),
+          }
           : args.workspaceId != null
             ? {
-                executionKind: 'workspace_programmatic' as const,
-                workspaceId: args.workspaceId,
-                request: {
-                  body: args.body,
-                  headers: args.headers,
-                },
-              }
-          : {
+              executionKind: 'workspace_programmatic' as const,
+              workspaceId: args.workspaceId,
+              request: {
+                body: args.body,
+                headers: args.headers,
+              },
+            }
+            : {
               request: {
                 body: args.body,
                 headers: args.headers,
@@ -1701,11 +1701,11 @@ export class RedisBridgeStore {
           // Do not quarantine unrelated roots or invalidate the worker lease.
           await boundedCommand(this.redis.eval(
             [
-              "if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end",
-              "if ARGV[2] ~= '' then",
-              "  redis.call('SET', KEYS[1], 'quarantined:' .. ARGV[1], 'EX', ARGV[2])",
+              'if redis.call(\'GET\', KEYS[1]) ~= ARGV[1] then return 0 end',
+              'if ARGV[2] ~= \'\' then',
+              '  redis.call(\'SET\', KEYS[1], \'quarantined:\' .. ARGV[1], \'EX\', ARGV[2])',
               'else',
-              "  redis.call('SET', KEYS[1], 'quarantined:' .. ARGV[1])",
+              '  redis.call(\'SET\', KEYS[1], \'quarantined:\' .. ARGV[1])',
               'end',
               'return 1',
             ].join('\n'),
@@ -2001,17 +2001,17 @@ export class RedisBridgeStore {
       await this.leaseCommand(
         this.redis.eval(
           [
-            "if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end",
-            "if redis.call('GET', KEYS[3]) ~= ARGV[3] then return 0 end",
+            'if redis.call(\'GET\', KEYS[1]) ~= ARGV[1] then return 0 end',
+            'if redis.call(\'GET\', KEYS[3]) ~= ARGV[3] then return 0 end',
             ...(managed == null ? [] : [
               // The ordinary ACK key can expire or be deleted by a lease return.
               // Preserve positive evidence for the lifetime of the exact receipt.
-              "if redis.call('HGET', KEYS[4], 'restoreWriter') == '1' then",
-              "  if redis.call('HGET', KEYS[4], 'metadata') ~= ARGV[4] then return 0 end",
-              "  redis.call('HSET', KEYS[4], 'restoreWriterAcked', '1')",
+              'if redis.call(\'HGET\', KEYS[4], \'restoreWriter\') == \'1\' then',
+              '  if redis.call(\'HGET\', KEYS[4], \'metadata\') ~= ARGV[4] then return 0 end',
+              '  redis.call(\'HSET\', KEYS[4], \'restoreWriterAcked\', \'1\')',
               'end',
             ]),
-            "redis.call('SET', KEYS[2], ARGV[1], 'EX', ARGV[2])",
+            'redis.call(\'SET\', KEYS[2], ARGV[1], \'EX\', ARGV[2])',
             'return 1',
           ].join('\n'),
           keys.length,
@@ -2041,17 +2041,17 @@ export class RedisBridgeStore {
   ): Promise<string | null> {
     const result = await this.redis.eval(
       [
-        "if ARGV[1] ~= '' then",
-        "  if redis.call('GET', KEYS[3]) ~= ARGV[1] then return nil end",
-        "elseif redis.call('EXISTS', KEYS[3]) == 1 then",
+        'if ARGV[1] ~= \'\' then',
+        '  if redis.call(\'GET\', KEYS[3]) ~= ARGV[1] then return nil end',
+        'elseif redis.call(\'EXISTS\', KEYS[3]) == 1 then',
         '  return nil',
         'end',
-        "local claimed = redis.call('GET', KEYS[2])",
+        'local claimed = redis.call(\'GET\', KEYS[2])',
         'if claimed then return claimed end',
-        "local ttl = redis.call('TTL', KEYS[1])",
-        "local assignment = redis.call('LPOP', KEYS[1])",
+        'local ttl = redis.call(\'TTL\', KEYS[1])',
+        'local assignment = redis.call(\'LPOP\', KEYS[1])',
         'if not assignment then return nil end',
-        "redis.call('SET', KEYS[2], assignment, 'EX', math.max(1, ttl))",
+        'redis.call(\'SET\', KEYS[2], assignment, \'EX\', math.max(1, ttl))',
         'return assignment',
       ].join('\n'),
       3,
@@ -2071,8 +2071,8 @@ export class RedisBridgeStore {
   ): Promise<void> {
     await this.redis.eval(
       [
-        "if redis.call('GET', KEYS[1]) == ARGV[1] then",
-        "  return redis.call('DEL', KEYS[1], KEYS[2])",
+        'if redis.call(\'GET\', KEYS[1]) == ARGV[1] then',
+        '  return redis.call(\'DEL\', KEYS[1], KEYS[2])',
         'end',
         'return 0',
       ].join('\n'),
@@ -2101,13 +2101,13 @@ export class RedisBridgeStore {
     await boundedCommand(
       this.redis.eval(
         [
-          "if redis.call('EXISTS', KEYS[1]) == 0 then return 0 end",
-          "if redis.call('GET', KEYS[3]) ~= ARGV[1] then return 0 end",
-          "local ttl = redis.call('TTL', KEYS[1])",
-          "redis.call('DEL', KEYS[3], KEYS[4])",
-          "redis.call('LREM', KEYS[2], 0, ARGV[1])",
-          "redis.call('LPUSH', KEYS[2], ARGV[1])",
-          "if ttl > 0 then redis.call('EXPIRE', KEYS[2], ttl) end",
+          'if redis.call(\'EXISTS\', KEYS[1]) == 0 then return 0 end',
+          'if redis.call(\'GET\', KEYS[3]) ~= ARGV[1] then return 0 end',
+          'local ttl = redis.call(\'TTL\', KEYS[1])',
+          'redis.call(\'DEL\', KEYS[3], KEYS[4])',
+          'redis.call(\'LREM\', KEYS[2], 0, ARGV[1])',
+          'redis.call(\'LPUSH\', KEYS[2], ARGV[1])',
+          'if ttl > 0 then redis.call(\'EXPIRE\', KEYS[2], ttl) end',
           'return 1',
         ].join('\n'),
         4,
@@ -2147,8 +2147,8 @@ export class RedisBridgeStore {
     if (assignmentWorkspace(assignment) === undefined) return;
     await this.redis.eval(
       [
-        "if redis.call('GET', KEYS[1]) == ARGV[1] then",
-        "  return redis.call('DEL', KEYS[1])",
+        'if redis.call(\'GET\', KEYS[1]) == ARGV[1] then',
+        '  return redis.call(\'DEL\', KEYS[1])',
         'end',
         'return 0',
       ].join('\n'),
@@ -2343,32 +2343,32 @@ export class RedisBridgeStore {
         { kind: 'settlement', candidate: checkpointCandidate, digest: tokenHash(serializedSettlement), ackKey: settlementKeys[3] })
       : [];
     const script = [
-      "local existing = redis.call('GET', KEYS[2])",
+      'local existing = redis.call(\'GET\', KEYS[2])',
       'if existing then',
       '  if existing == ARGV[1] then return 2 end',
       '  return -1',
       'end',
-      "if redis.call('EXISTS', KEYS[1]) == 0 then return 0 end",
+      'if redis.call(\'EXISTS\', KEYS[1]) == 0 then return 0 end',
       'if ARGV[6] == "1" and redis.call(\'GET\', KEYS[6]) ~= ARGV[3] then return -2 end',
       'if ARGV[4] ~= "rejected" and redis.call(\'EXISTS\', KEYS[5]) == 0 then return -3 end',
       'local last = tonumber(ARGV[10])',
       'local stableIdentityKey = KEYS[last - 1]',
       'if ARGV[5] ~= "" then',
-      "  if redis.call('GET', stableIdentityKey) ~= ARGV[5] then return -4 end",
-      "elseif redis.call('EXISTS', stableIdentityKey) == 1 then return -4",
+      '  if redis.call(\'GET\', stableIdentityKey) ~= ARGV[5] then return -4 end',
+      'elseif redis.call(\'EXISTS\', stableIdentityKey) == 1 then return -4',
       'end',
-      "if redis.call('GET', KEYS[last]) ~= ARGV[7] then return -4 end",
+      'if redis.call(\'GET\', KEYS[last]) ~= ARGV[7] then return -4 end',
       'redis.call(\'SET\', KEYS[2], ARGV[1], \"EX\", ARGV[2])',
       ...checkpoint,
       ...(managedOutcome ? [
-        "if redis.call('GET', KEYS[3]) == ARGV[3] and redis.call('GET', KEYS[4]) == ARGV[3] and redis.call('HGET', KEYS[last + 1], 'metadata') == ARGV[11] and",
-        "  (redis.call('GET', KEYS[last + 2]) or '0') == ARGV[12] and redis.call('GET', KEYS[last + 3]) == ARGV[13] and redis.call('EXISTS', KEYS[last + 4]) == 1 then",
-        "  redis.call('HSET', KEYS[last + 1], 'restoreWriterSettled', '1')",
+        'if redis.call(\'GET\', KEYS[3]) == ARGV[3] and redis.call(\'GET\', KEYS[4]) == ARGV[3] and redis.call(\'HGET\', KEYS[last + 1], \'metadata\') == ARGV[11] and',
+        '  (redis.call(\'GET\', KEYS[last + 2]) or \'0\') == ARGV[12] and redis.call(\'GET\', KEYS[last + 3]) == ARGV[13] and redis.call(\'EXISTS\', KEYS[last + 4]) == 1 then',
+        '  redis.call(\'HSET\', KEYS[last + 1], \'restoreWriterSettled\', \'1\')',
         'end',
       ] : []),
-      "if redis.call('GET', KEYS[3]) == ARGV[3] then redis.call('DEL', KEYS[3], KEYS[4]) end",
+      'if redis.call(\'GET\', KEYS[3]) == ARGV[3] then redis.call(\'DEL\', KEYS[3], KEYS[4]) end',
       'if ARGV[6] == "1" and ARGV[4] == "rejected" and ARGV[8] ~= "1" then',
-      "  redis.call('DEL', KEYS[6])",
+      '  redis.call(\'DEL\', KEYS[6])',
       'end',
       "if ARGV[9] == '1' and redis.call('EXISTS', KEYS[last + 1]) == 1 then",
       "  redis.call('HSET', KEYS[last + 1], 'validatedWorkspaceTool', '1')",
@@ -2758,39 +2758,39 @@ export class RedisBridgeStore {
       await this.leaseCommand(
         this.redis.eval(
           [
-            "if redis.call('HGET', KEYS[1], 'metadata') ~= ARGV[1] then return 0 end",
-            "if redis.call('HGET', KEYS[1], 'epoch') ~= ARGV[4] then return 0 end",
-            "if redis.call('GET', KEYS[2]) ~= ARGV[2] then return 0 end",
-            "if (redis.call('GET', KEYS[3]) or '') ~= ARGV[3] then return 0 end",
-            "if (redis.call('GET', KEYS[4]) or '0') ~= ARGV[4] then return 0 end",
+            'if redis.call(\'HGET\', KEYS[1], \'metadata\') ~= ARGV[1] then return 0 end',
+            'if redis.call(\'HGET\', KEYS[1], \'epoch\') ~= ARGV[4] then return 0 end',
+            'if redis.call(\'GET\', KEYS[2]) ~= ARGV[2] then return 0 end',
+            'if (redis.call(\'GET\', KEYS[3]) or \'\') ~= ARGV[3] then return 0 end',
+            'if (redis.call(\'GET\', KEYS[4]) or \'0\') ~= ARGV[4] then return 0 end',
             'if ARGV[8] == "1" then',
             // A completed cleanup receipt is terminal: a lost response must
             // not let a late quarantine overwrite a newer root owner.
-            "  if redis.call('HGET', KEYS[1], 'localCleanup') == '1' and redis.call('HGET', KEYS[1], 'resultCommitted') == '1' then return 1 end",
-            "  if ARGV[9] ~= '' then",
-            "    redis.call('SET', KEYS[5], 'quarantined:' .. ARGV[5], 'EX', ARGV[9])",
+            '  if redis.call(\'HGET\', KEYS[1], \'localCleanup\') == \'1\' and redis.call(\'HGET\', KEYS[1], \'resultCommitted\') == \'1\' then return 1 end',
+            '  if ARGV[9] ~= \'\' then',
+            '    redis.call(\'SET\', KEYS[5], \'quarantined:\' .. ARGV[5], \'EX\', ARGV[9])',
             '  else',
-            "    redis.call('SET', KEYS[5], 'quarantined:' .. ARGV[5])",
+            '    redis.call(\'SET\', KEYS[5], \'quarantined:\' .. ARGV[5])',
             '  end',
             // Never replace a committed result. Before settlement, terminate the waiter.
-            "  redis.call('SET', KEYS[6], ARGV[6], 'EX', ARGV[7], 'NX')",
+            '  redis.call(\'SET\', KEYS[6], ARGV[6], \'EX\', ARGV[7], \'NX\')',
             'else',
-            "  local fence = redis.call('GET', KEYS[5])",
-            "  if fence and string.sub(fence, 1, 12) == 'quarantined:' then return 0 end",
+            '  local fence = redis.call(\'GET\', KEYS[5])',
+            '  if fence and string.sub(fence, 1, 12) == \'quarantined:\' then return 0 end',
             ...checkpoint,
-            "  redis.call('HSET', KEYS[1], 'localCleanup', '1')",
+            '  redis.call(\'HSET\', KEYS[1], \'localCleanup\', \'1\')',
             ...(paired == null ? [] : [
-              "  if redis.call('HGET', KEYS[1], 'restoreWriterSettled') == '1' and redis.call('EXISTS', KEYS[6]) == 1 and (redis.call('GET', KEYS[9]) or '0') == ARGV[10] and redis.call('GET', KEYS[10]) == ARGV[11] and redis.call('EXISTS', KEYS[11]) == 1 then",
-              "    redis.call('HSET', KEYS[1], 'restoreCleanupCredential', ARGV[11])",
+              '  if redis.call(\'HGET\', KEYS[1], \'restoreWriterSettled\') == \'1\' and redis.call(\'EXISTS\', KEYS[6]) == 1 and (redis.call(\'GET\', KEYS[9]) or \'0\') == ARGV[10] and redis.call(\'GET\', KEYS[10]) == ARGV[11] and redis.call(\'EXISTS\', KEYS[11]) == 1 then',
+              '    redis.call(\'HSET\', KEYS[1], \'restoreCleanupCredential\', ARGV[11])',
               '  end',
             ]),
-            "  if fence == ARGV[5] and redis.call('HGET', KEYS[1], 'validatedWorkspaceTool') == '1' and redis.call('EXISTS', KEYS[6]) == 1 then",
-            "    redis.call('HSET', KEYS[1], 'resultCommitted', '1')",
+            '  if fence == ARGV[5] and redis.call(\'HGET\', KEYS[1], \'validatedWorkspaceTool\') == \'1\' and redis.call(\'EXISTS\', KEYS[6]) == 1 then',
+            '    redis.call(\'HSET\', KEYS[1], \'resultCommitted\', \'1\')',
             '  end',
-            "  if redis.call('HGET', KEYS[1], 'resultCommitted') == '1' and fence == ARGV[5] then redis.call('DEL', KEYS[5]) end",
+            '  if redis.call(\'HGET\', KEYS[1], \'resultCommitted\') == \'1\' and fence == ARGV[5] then redis.call(\'DEL\', KEYS[5]) end',
             'end',
-            "if redis.call('GET', KEYS[7]) == ARGV[5] then redis.call('DEL', KEYS[7]) end",
-            "if redis.call('GET', KEYS[8]) == ARGV[5] then redis.call('DEL', KEYS[8]) end",
+            'if redis.call(\'GET\', KEYS[7]) == ARGV[5] then redis.call(\'DEL\', KEYS[7]) end',
+            'if redis.call(\'GET\', KEYS[8]) == ARGV[5] then redis.call(\'DEL\', KEYS[8]) end',
             'return 1',
           ].join('\n'),
           keys.length,
@@ -2909,10 +2909,10 @@ export class RedisBridgeStore {
       await this.leaseCommand(
         this.redis.eval(
           [
-            "if redis.call('GET', KEYS[1]) ~= ARGV[1] then return -1 end",
-            "if redis.call('EXISTS', KEYS[2]) == 1 then return -2 end",
-            "redis.call('DEL', KEYS[3])",
-            "if redis.call('EXISTS', KEYS[4]) == 1 then redis.call('INCR', KEYS[4]) end",
+            'if redis.call(\'GET\', KEYS[1]) ~= ARGV[1] then return -1 end',
+            'if redis.call(\'EXISTS\', KEYS[2]) == 1 then return -2 end',
+            'redis.call(\'DEL\', KEYS[3])',
+            'if redis.call(\'EXISTS\', KEYS[4]) == 1 then redis.call(\'INCR\', KEYS[4]) end',
             'return 1',
           ].join('\n'),
           4,
@@ -3096,11 +3096,11 @@ export class RedisBridgeStore {
     // Keep acknowledged assignment metadata for late clean rejection recovery,
     // but atomically revoke fulfillment when no settlement has won yet.
     const closeScript = [
-      "local settlement = redis.call('GET', KEYS[2])",
+      'local settlement = redis.call(\'GET\', KEYS[2])',
       'if settlement then return settlement end',
-      "redis.call('DEL', KEYS[3])",
-      "if #KEYS == 4 and redis.call('GET', KEYS[4]) == ARGV[1] then return nil end",
-      "redis.call('DEL', KEYS[1])",
+      'redis.call(\'DEL\', KEYS[3])',
+      'if #KEYS == 4 and redis.call(\'GET\', KEYS[4]) == ARGV[1] then return nil end',
+      'redis.call(\'DEL\', KEYS[1])',
       'return nil',
     ].join('\n');
     const finalSettlement = await boundedCommand(
@@ -3194,20 +3194,20 @@ export class RedisBridgeStore {
             `if redis.call('HGET', KEYS[keyCount + 3], 'i:${assignment.workspaceLeaseSlot}') ~= ARGV[1] then return -2 end`,
           ]),
       ]),
-      "if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end",
+      'if redis.call(\'GET\', KEYS[1]) ~= ARGV[1] then return 0 end',
       'if ARGV[7] ~= "" and redis.call(\'GET\', KEYS[6]) ~= ARGV[7] then return 0 end',
       'if keyCount >= 7 and redis.call(\'EXISTS\', KEYS[7]) == 1 then return -1 end',
       // A detached command holds no worktree, but still refuses a quarantined one.
-      "if ARGV[9] == 'detached' then",
+      'if ARGV[9] == \'detached\' then',
       '  for i = 10, keyCount do',
-      "    local held = redis.call('GET', KEYS[i])",
-      "    if held and string.sub(held, 1, 12) == 'quarantined:' then return -1 end",
+      '    local held = redis.call(\'GET\', KEYS[i])',
+      '    if held and string.sub(held, 1, 12) == \'quarantined:\' then return -1 end',
       '  end',
       'end',
       // A lane refuses a quarantined checkout. A checkout reaches enqueue only once no
       // lane beneath it holds a slot, so any lane fence still indexed here is stuck.
-      "if ARGV[9] == 'lane' and redis.call('EXISTS', KEYS[10]) == 1 then return -1 end",
-      "if ARGV[9] == 'checkout' then",
+      'if ARGV[9] == \'lane\' and redis.call(\'EXISTS\', KEYS[10]) == 1 then return -1 end',
+      'if ARGV[9] == \'checkout\' then',
       '  for i = 11, keyCount do if redis.call(\'EXISTS\', KEYS[i]) == 1 then return -1 end end',
       '  for i = 11, keyCount do redis.call(\'SREM\', KEYS[10], KEYS[i]) end',
       'end',
@@ -3217,38 +3217,38 @@ export class RedisBridgeStore {
         writer.claim('KEYS[#KEYS-1]', 'ARGV[14]', 'ARGV[15]', 'ARGV[16]', 'ARGV[8]'),
       ]),
       'redis.call(\'SET\', KEYS[2], ARGV[2], \"EX\", ARGV[3])',
-      "redis.call('RPUSH', KEYS[3], ARGV[4])",
-      "redis.call('EXPIRE', KEYS[3], ARGV[3])",
+      'redis.call(\'RPUSH\', KEYS[3], ARGV[4])',
+      'redis.call(\'EXPIRE\', KEYS[3], ARGV[3])',
       ...(assignment.workspaceLeaseSlot === undefined
         ? ['redis.call(\'SET\', KEYS[4], ARGV[1], \"PX\", ARGV[5])']
         : []),
       'redis.call(\'SET\', KEYS[5], "1", \"PXAT\", ARGV[6])',
       'if keyCount >= 7 then',
       // Nobody resets a detached command's fence, so it expires with the assignment outcome.
-      "  if ARGV[13] ~= '' then",
-      "    redis.call('SET', KEYS[7], ARGV[4], 'EX', ARGV[13])",
+      '  if ARGV[13] ~= \'\' then',
+      '    redis.call(\'SET\', KEYS[7], ARGV[4], \'EX\', ARGV[13])',
       '  else',
-      "    redis.call('SET', KEYS[7], ARGV[4])",
+      '    redis.call(\'SET\', KEYS[7], ARGV[4])',
       '  end',
       'end',
-      "if ARGV[9] == 'lane' then redis.call('SADD', KEYS[11], KEYS[7]) end",
+      'if ARGV[9] == \'lane\' then redis.call(\'SADD\', KEYS[11], KEYS[7]) end',
       'if keyCount >= 9 then',
       // A successor invalidates every older receipt, even if its predecessor
       // rejected before cleanup and the successor later releases its fence.
-      "  redis.call('INCR', KEYS[9])",
-      "  local epoch = redis.call('GET', KEYS[9])",
+      '  redis.call(\'INCR\', KEYS[9])',
+      '  local epoch = redis.call(\'GET\', KEYS[9])',
       '  if redis.call(\'PTTL\', KEYS[9]) < tonumber(ARGV[12]) * 1000 then redis.call(\'EXPIRE\', KEYS[9], ARGV[12]) end',
-      "  redis.call('HSET', KEYS[8], 'metadata', ARGV[8], 'epoch', epoch)",
+      '  redis.call(\'HSET\', KEYS[8], \'metadata\', ARGV[8], \'epoch\', epoch)',
       ...(writer == null ? [] : [
-        "  redis.call('HSET', KEYS[8], 'restoreWriter', '1', 'restoreWriterAssignment', redis.sha1hex(ARGV[2]))",
+        '  redis.call(\'HSET\', KEYS[8], \'restoreWriter\', \'1\', \'restoreWriterAssignment\', redis.sha1hex(ARGV[2]))',
       ]),
       ...(bindTicket ? [
-        "  if ARGV[9] == 'lane' and redis.pcall('GET', KEYS[#KEYS-5]) == ARGV[14] and",
-        "    (redis.pcall('GET', KEYS[#KEYS-4]) or '0') == ARGV[15] and",
-        "    redis.pcall('GET', KEYS[#KEYS-3]) == ARGV[16] and",
-        "    redis.pcall('GET', KEYS[#KEYS-2]) == ARGV[17] and type(redis.pcall('GET', KEYS[#KEYS-1])) == 'string' then",
+        '  if ARGV[9] == \'lane\' and redis.pcall(\'GET\', KEYS[#KEYS-5]) == ARGV[14] and',
+        '    (redis.pcall(\'GET\', KEYS[#KEYS-4]) or \'0\') == ARGV[15] and',
+        '    redis.pcall(\'GET\', KEYS[#KEYS-3]) == ARGV[16] and',
+        '    redis.pcall(\'GET\', KEYS[#KEYS-2]) == ARGV[17] and type(redis.pcall(\'GET\', KEYS[#KEYS-1])) == \'string\' then',
         // Deliberately not checkpointAdmissionV1: a ticket cannot opt this lease into proof votes.
-        "    redis.call('HSET', KEYS[8], 'checkpointLeaseTicketV1', cjson.encode({epoch = epoch, pairingGeneration = ARGV[15], ready = ARGV[7], ownerScope = ARGV[18], tenantId = ARGV[19], credentialId = ARGV[17]}))",
+        '    redis.call(\'HSET\', KEYS[8], \'checkpointLeaseTicketV1\', cjson.encode({epoch = epoch, pairingGeneration = ARGV[15], ready = ARGV[7], ownerScope = ARGV[18], tenantId = ARGV[19], credentialId = ARGV[17]}))',
         '  end',
       ] : []),
       '  redis.call(\'EXPIRE\', KEYS[8], ARGV[12])',
@@ -3396,10 +3396,10 @@ export class RedisBridgeStore {
       this.cancel(assignmentId, assignment),
       assignment == null
         ? boundedCommand(
-            this.releaseLock(workerId, assignmentId),
-            this.redisCommandTimeoutMs,
-            'Bridge assignment lock release',
-          )
+          this.releaseLock(workerId, assignmentId),
+          this.redisCommandTimeoutMs,
+          'Bridge assignment lock release',
+        )
         : this.cleanup(assignment),
     ]);
   }
@@ -3464,20 +3464,20 @@ export class RedisBridgeStore {
         await boundedCommand(
           this.redis.eval(
             [
-              "if redis.call('EXISTS', KEYS[2]) == 0 then return 0 end",
+              'if redis.call(\'EXISTS\', KEYS[2]) == 0 then return 0 end',
               ...checkpoint,
               ...(terminal ? [
-                "if redis.call('HGET', KEYS[2], 'metadata') == ARGV[3] and redis.call('HGET', KEYS[2], 'restoreWriterSettled') == '1' and",
-                "  redis.call('HGET', KEYS[3], 'state') == ARGV[4] and redis.call('HGET', KEYS[3], 'assignment') == ARGV[5] and",
-                "  redis.call('HGET', KEYS[3], 'outcome') == ARGV[6] and redis.call('GET', KEYS[4]) == ARGV[7] then",
-                "  redis.call('HSET', KEYS[2], 'restoreWriterDurable', '1')",
+                'if redis.call(\'HGET\', KEYS[2], \'metadata\') == ARGV[3] and redis.call(\'HGET\', KEYS[2], \'restoreWriterSettled\') == \'1\' and',
+                '  redis.call(\'HGET\', KEYS[3], \'state\') == ARGV[4] and redis.call(\'HGET\', KEYS[3], \'assignment\') == ARGV[5] and',
+                '  redis.call(\'HGET\', KEYS[3], \'outcome\') == ARGV[6] and redis.call(\'GET\', KEYS[4]) == ARGV[7] then',
+                '  redis.call(\'HSET\', KEYS[2], \'restoreWriterDurable\', \'1\')',
                 'end',
               ] : []),
-              "redis.call('HSET', KEYS[2], 'resultCommitted', '1')",
+              'redis.call(\'HSET\', KEYS[2], \'resultCommitted\', \'1\')',
               // A worker rejects only work that left the root unchanged, so its fence need not
               // wait for a cleanup acknowledgement that a stopping worker may never deliver.
               // A quarantine receipt has already replaced the fence and is never released here.
-              "if (ARGV[2] == 'rejected' or redis.call('HGET', KEYS[2], 'localCleanup') == '1') and redis.call('GET', KEYS[1]) == ARGV[1] then redis.call('DEL', KEYS[1]) end",
+              'if (ARGV[2] == \'rejected\' or redis.call(\'HGET\', KEYS[2], \'localCleanup\') == \'1\') and redis.call(\'GET\', KEYS[1]) == ARGV[1] then redis.call(\'DEL\', KEYS[1]) end',
               'return 1',
             ].join('\n'),
             keys.length,
@@ -3506,11 +3506,11 @@ export class RedisBridgeStore {
       ...(durableKey == null ? [] : [
         'if redis.call(\'EXISTS\', KEYS[2]) == 1 then return 1 end',
       ]),
-      "if redis.call('GET', KEYS[1]) == 'quarantined:' .. ARGV[1] and redis.call('EXISTS', KEYS[#KEYS]) == 1 then",
+      'if redis.call(\'GET\', KEYS[1]) == \'quarantined:\' .. ARGV[1] and redis.call(\'EXISTS\', KEYS[#KEYS]) == 1 then',
       ...(durableKey == null ? [] : ["  redis.call('SET', KEYS[2], '1', 'PX', 86400000)"]),
       '  return 1',
       'end',
-      "if redis.call('GET', KEYS[1]) == ARGV[1] then",
+      'if redis.call(\'GET\', KEYS[1]) == ARGV[1] then',
       ...(durableKey == null
         ? ['  return redis.call(\'DEL\', KEYS[1])']
         : [
@@ -3584,9 +3584,9 @@ export class RedisBridgeStore {
       assignmentWorkspace(assignment) === undefined
         ? `${assignmentKey(assignment.assignmentId)}:no-workspace`
         : workspaceQuarantineKey(
-            assignment.workerId,
+          assignment.workerId,
             assignmentWorkspace(assignment)!,
-          ),
+        ),
     ];
     const args = [assignment.assignmentId, assignmentWorkspace(assignment) === undefined ? '0' : '1',
       assignment.workspaceLeaseSlot === undefined ? '0' : '1'];
@@ -3597,15 +3597,15 @@ export class RedisBridgeStore {
     }
     const cleanupScript = [
       ...this.unstartedManagedWriter(assignment, keys, args),
-      "local queued = redis.call('LREM', KEYS[2], 0, ARGV[1])",
-      "local claimed = redis.call('GET', KEYS[3]) == ARGV[1]",
-      "local acknowledged = redis.call('GET', KEYS[4]) == ARGV[1]",
-      ...(managed == null ? ['local managed = false'] : ["local managed = redis.call('HGET', KEYS[6], 'restoreWriter') == '1'"]),
+      'local queued = redis.call(\'LREM\', KEYS[2], 0, ARGV[1])',
+      'local claimed = redis.call(\'GET\', KEYS[3]) == ARGV[1]',
+      'local acknowledged = redis.call(\'GET\', KEYS[4]) == ARGV[1]',
+      ...(managed == null ? ['local managed = false'] : ['local managed = redis.call(\'HGET\', KEYS[6], \'restoreWriter\') == \'1\'']),
       'if not managed and ARGV[2] == "1" and (queued > 0 or (claimed and not acknowledged)) and redis.call(\'GET\', KEYS[5]) == ARGV[1] then',
-      "  redis.call('DEL', KEYS[5])",
+      '  redis.call(\'DEL\', KEYS[5])',
       'end',
       'if claimed and not acknowledged then',
-      "  redis.call('DEL', KEYS[3], KEYS[4])",
+      '  redis.call(\'DEL\', KEYS[3], KEYS[4])',
       'end',
       'if ARGV[3] == "1" and redis.call(\'GET\', KEYS[5]) == ARGV[1] then return -1 end',
       'if queued == 0 and acknowledged and ARGV[2] == "1" and redis.call(\'GET\', KEYS[5]) == ARGV[1] then',
@@ -3613,18 +3613,18 @@ export class RedisBridgeStore {
       'end',
       // A delayed cleanup can outlive its lock. Never erase the next
       // assignment's claim or acknowledgement when that happens.
-      "if claimed then redis.call('DEL', KEYS[3]) end",
-      "if acknowledged then redis.call('DEL', KEYS[4]) end",
+      'if claimed then redis.call(\'DEL\', KEYS[3]) end',
+      'if acknowledged then redis.call(\'DEL\', KEYS[4]) end',
       ...(managed == null ? [] : [
-        "local stored = redis.call('GET', KEYS[1])",
-        "if managed and stored and (redis.call('HGET', KEYS[6], 'metadata') ~= ARGV[4] or redis.sha1hex(stored) ~= redis.call('HGET', KEYS[6], 'restoreWriterAssignment')) then return -1 end",
-        "local closed = redis.call('DEL', KEYS[1])",
-        "if managed and closed == 1 and redis.call('HGET', KEYS[6], 'restoreWriterSettled') == '1' then",
-        "  redis.call('HSET', KEYS[6], 'restoreWriterClosed', '1')",
+        'local stored = redis.call(\'GET\', KEYS[1])',
+        'if managed and stored and (redis.call(\'HGET\', KEYS[6], \'metadata\') ~= ARGV[4] or redis.sha1hex(stored) ~= redis.call(\'HGET\', KEYS[6], \'restoreWriterAssignment\')) then return -1 end',
+        'local closed = redis.call(\'DEL\', KEYS[1])',
+        'if managed and closed == 1 and redis.call(\'HGET\', KEYS[6], \'restoreWriterSettled\') == \'1\' then',
+        '  redis.call(\'HSET\', KEYS[6], \'restoreWriterClosed\', \'1\')',
         'end',
         'return closed',
       ]),
-      ...(managed == null ? ["return redis.call('DEL', KEYS[1])"] : []),
+      ...(managed == null ? ['return redis.call(\'DEL\', KEYS[1])'] : []),
     ].join('\n');
     const cleanupResult = Number(
       await boundedCommand(
@@ -3643,10 +3643,10 @@ export class RedisBridgeStore {
         assignment.workspaceLeaseSlot === undefined
           ? this.releaseLock(assignment.workerId, assignment.assignmentId)
           : new BridgeWorkspaceSlots(this.redis).release(
-              assignment.workerId,
-              assignment.incarnationId,
-              assignment.assignmentId,
-            ),
+            assignment.workerId,
+            assignment.incarnationId,
+            assignment.assignmentId,
+          ),
         this.redisCommandTimeoutMs,
         'Bridge assignment lock release',
       );
